@@ -2841,7 +2841,7 @@ class ForgeAgent:
 
         if step.order + 1 >= max_steps_per_run:
             LOG.info(
-                "Step completed but max steps reached, marking task as failed",
+                "Step completed but max steps reached, marking task as terminated by limit",
                 task_id=task.task_id,
                 step_id=step.step_id,
                 step_order=step.order,
@@ -2857,12 +2857,12 @@ class ForgeAgent:
                 page=page,
             )
             failure_reason = (
-                f"Reached the maximum steps ({max_steps_per_run}). Possible failure reasons: {failure_reason}"
+                f"Reached the maximum steps ({max_steps_per_run}). LLM summary: {failure_reason}"
             )
 
             await self.update_task(
                 task,
-                status=TaskStatus.failed,
+                status=TaskStatus.terminated_by_limit,
                 failure_reason=failure_reason,
             )
             return False, last_step, None

@@ -898,12 +898,12 @@ async def run_task_v2_helper(
             organization_id=organization_id,
         )
         if total_step_count >= max_steps:
-            LOG.info("Task v2 failed - run out of steps", max_steps=max_steps, workflow_run_id=workflow_run_id)
+            LOG.info("Task v2 terminated by step limit", max_steps=max_steps, workflow_run_id=workflow_run_id)
             failure_reason = await _summarize_max_steps_failure_reason(task_v2, organization_id, browser_state)
-            task_v2 = await mark_task_v2_as_failed(
+            task_v2 = await mark_task_v2_as_terminated_by_limit(
                 task_v2_id=task_v2_id,
                 workflow_run_id=workflow_run_id,
-                failure_reason=f'Reached the max number of {max_steps} steps. Possible failure reasons: {failure_reason} If you need more steps, update the "Max Steps Override" configuration when running the task. Or add/update the "x-max-steps-override" header with your desired number of steps in the API request.',
+                failure_reason=f'Reached the max number of {max_steps} steps. LLM summary: {failure_reason}',
                 organization_id=organization_id,
             )
             return workflow, workflow_run, task_v2
@@ -1414,6 +1414,25 @@ async def mark_task_v2_as_failed(
     if workflow_run_id:
         await app.WORKFLOW_SERVICE.mark_workflow_run_as_failed(
             workflow_run_id, failure_reason=failure_reason or "Skyvern task 2.0 failed"
+        )
+    await send_task_v2_webhook(task_v2)
+    return task_v2
+
+
+async def mark_task_v2_as_terminated_by_limit(
+    task_v2_id: str,
+    workflow_run_id: str | None = None,
+    failure_reason: str | None = None,
+    organization_id: str | None = None,
+) -> TaskV2:
+    task_v2 = await app.DATABASE.update_task_v2(
+        task_v2_id,
+        organization_id=organization_id,
+        status=TaskV2Status.terminated_by_limit,
+    )
+    if workflow_run_id:
+        await app.WORKFLOW_SERVICE.mark_workflow_run_as_terminated_by_limit(
+            workflow_run_id, failure_reason=failure_reason or "Skyvern task 2.0 terminated by step limit"
         )
     await send_task_v2_webhook(task_v2)
     return task_v2
