@@ -157,6 +157,7 @@ class TaskStatus(StrEnum):
     timed_out = "timed_out"
     failed = "failed"
     terminated = "terminated"
+    terminated_by_limit = "terminated_by_limit"
     completed = "completed"
     canceled = "canceled"
 
@@ -164,6 +165,7 @@ class TaskStatus(StrEnum):
         return self in {
             TaskStatus.failed,
             TaskStatus.terminated,
+            TaskStatus.terminated_by_limit,
             TaskStatus.completed,
             TaskStatus.timed_out,
             TaskStatus.canceled,
@@ -188,11 +190,13 @@ class TaskStatus(StrEnum):
                 TaskStatus.completed,
                 TaskStatus.failed,
                 TaskStatus.terminated,
+                TaskStatus.terminated_by_limit,
                 TaskStatus.timed_out,
                 TaskStatus.canceled,
             },
             TaskStatus.failed: set(),
             TaskStatus.terminated: set(),
+            TaskStatus.terminated_by_limit: set(),
             TaskStatus.completed: set(),
             TaskStatus.timed_out: set(),
             TaskStatus.canceled: {TaskStatus.completed},
@@ -200,7 +204,7 @@ class TaskStatus(StrEnum):
         return new_status in allowed_transitions[self]
 
     def requires_extracted_info(self) -> bool:
-        status_requires_extracted_information = {TaskStatus.completed}
+        status_requires_extracted_information = {TaskStatus.completed, TaskStatus.terminated_by_limit}
         return self in status_requires_extracted_information
 
     def cant_have_extracted_info(self) -> bool:
@@ -214,7 +218,7 @@ class TaskStatus(StrEnum):
         return self in status_cant_have_extracted_information
 
     def requires_failure_reason(self) -> bool:
-        status_requires_failure_reason = {TaskStatus.failed, TaskStatus.terminated}
+        status_requires_failure_reason = {TaskStatus.failed, TaskStatus.terminated, TaskStatus.terminated_by_limit}
         return self in status_requires_failure_reason
 
 

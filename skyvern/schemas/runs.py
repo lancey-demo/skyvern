@@ -211,11 +211,12 @@ class RunStatus(StrEnum):
     timed_out = "timed_out"
     failed = "failed"
     terminated = "terminated"
+    terminated_by_limit = "terminated_by_limit"
     completed = "completed"
     canceled = "canceled"
 
     def is_final(self) -> bool:
-        return self in [self.failed, self.terminated, self.canceled, self.timed_out, self.completed]
+        return self in [self.failed, self.terminated, self.terminated_by_limit, self.canceled, self.timed_out, self.completed]
 
 
 class TaskRunRequest(BaseModel):

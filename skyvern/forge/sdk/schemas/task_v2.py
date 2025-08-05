@@ -17,12 +17,13 @@ class TaskV2Status(StrEnum):
     running = "running"
     failed = "failed"
     terminated = "terminated"
+    terminated_by_limit = "terminated_by_limit"
     canceled = "canceled"
     timed_out = "timed_out"
     completed = "completed"
 
     def is_final(self) -> bool:
-        return self in [self.failed, self.terminated, self.canceled, self.timed_out, self.completed]
+        return self in [self.failed, self.terminated, self.terminated_by_limit, self.canceled, self.timed_out, self.completed]
 
 
 class TaskV2(BaseModel):

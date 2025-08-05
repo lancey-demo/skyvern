@@ -92,6 +92,7 @@ class WorkflowRunStatus(StrEnum):
     running = "running"
     failed = "failed"
     terminated = "terminated"
+    terminated_by_limit = "terminated_by_limit"
     canceled = "canceled"
     timed_out = "timed_out"
     completed = "completed"
@@ -100,6 +101,7 @@ class WorkflowRunStatus(StrEnum):
         return self in [
             WorkflowRunStatus.failed,
             WorkflowRunStatus.terminated,
+            WorkflowRunStatus.terminated_by_limit,
             WorkflowRunStatus.canceled,
             WorkflowRunStatus.timed_out,
             WorkflowRunStatus.completed,

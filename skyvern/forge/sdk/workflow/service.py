@@ -856,6 +856,19 @@ class WorkflowService:
             failure_reason=failure_reason,
         )
 
+    async def mark_workflow_run_as_terminated_by_limit(self, workflow_run_id: str, failure_reason: str | None) -> WorkflowRun:
+        LOG.info(
+            f"Marking workflow run {workflow_run_id} as terminated by limit",
+            workflow_run_id=workflow_run_id,
+            workflow_status="terminated_by_limit",
+            failure_reason=failure_reason,
+        )
+        return await app.DATABASE.update_workflow_run(
+            workflow_run_id=workflow_run_id,
+            status=WorkflowRunStatus.terminated_by_limit,
+            failure_reason=failure_reason,
+        )
+
     async def mark_workflow_run_as_running(self, workflow_run_id: str) -> WorkflowRun:
         LOG.info(
             f"Marking workflow run {workflow_run_id} as running",
